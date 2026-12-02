@@ -56,8 +56,8 @@ yourself**: it takes minutes and the numbers will not match Queria's.
 
 | Function `(lng, lat, radius_m)` | Returns |
 |---|---|
-| `trade_area_population` | one row: `population`, `households`, `small_areas` |
-| `trade_area_small_areas` | each 町丁目 the circle touches: `key_code`, `city_name`, `area_name`, `share`, `population`, `households` (already multiplied by `share`) |
+| `trade_area_population` | one row: `population`, `households`, by sex and age (`population_65_over`…), household types, `meshes` |
+| `trade_area_meshes` | each 250m mesh the circle touches: `mesh_code`, `share`, and the same columns as `trade_area_population` (already multiplied by `share`) |
 | `trade_area_facilities` | shops and facilities: `name`, `industry_name`, `longitude`, `latitude`, `address`… |
 | `trade_area_land_prices` | land price points: `current_price` (yen/m²), `year`, `use_category`… |
 
@@ -77,9 +77,8 @@ SELECT s.*, p.*
 FROM s, LATERAL trade_area_population(s.lng, s.lat, 1000) p
 ```
 
-(`query(sql, datasets=["nlftp"])`.) For the age mix inside the circle, join
-`trade_area_small_areas` to `e_stat.census.census_small_area_age` on `area = key_code` and
-multiply by `share` (the queria-compare-areas skill has the details).
+(`query(sql, datasets=["nlftp"])`.) `trade_area_population` already has the age mix and
+household types inside the circle.
 
 These functions exist only in the MCP server. With only the CLI, say that the exact radius
 numbers need the connector or https://queria.io/maps, rather than rebuilding the circle

@@ -25,8 +25,8 @@ MCP tools when they are there, even with a shell:
 - `show_chart` shows a table, chart or map of a SQL result to the user. Use it for the final
   comparison the user should look at, not to explore.
 - Trade area SQL functions, called inside the SQL of `query` or `show_chart`, each taking
-  `(lng, lat, radius_m)`: `trade_area_population` (total population and households),
-  `trade_area_small_areas` (each 町丁目 in the circle with its `share`), `trade_area_facilities`
+  `(lng, lat, radius_m)`: `trade_area_population` (population and households with sex, age and
+  household breakdowns), `trade_area_meshes` (each 250m mesh in the circle with its `share`), `trade_area_facilities`
   and `trade_area_land_prices`. Their columns are in `read_doc('mcp')`.
 - `search_catalog`, `list_columns` to find and check tables. Check columns before writing SQL; the
   names below are starting points, not a schema.
@@ -75,11 +75,9 @@ ones.
    one row per candidate. The radius is 800m (about a 10-minute walk) when customers or
    residents arrive on foot, and 3km when they come by car; use another only when the user
    asks for it, and say which one you used. The trade area functions take up to 3km.
-   - Residents: `trade_area_population` gives total population and households only. For the
-     age mix, take `trade_area_small_areas` (`key_code` and `share`, the part of each 町丁目
-     inside the circle) and join `e_stat.census.census_small_area_age` on `area = key_code`,
-     multiplying `value` by `share`. Without the share, a large 字 that only touches the
-     circle counts in full
+   - Residents: `trade_area_population` gives population and households with the age mix
+     (`population_under_15`, `population_15_64`, `population_65_over`, `population_75_over`…)
+     and household types, apportioned from 250m meshes by the share inside the circle
    - Daytime population: `population_estimates.daytime.small_area` or
      `.daytime.mesh_1km` (estimates; see their descriptions)
    - Competitors and complements: `overturemaps.places.place` by `taxonomy_primary`
