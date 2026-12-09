@@ -49,7 +49,7 @@ aggregate to match how that cell should collapse.
 
 ## Discovery and schema inspection
 
-With MCP: `search_catalog`, `get_dataset`, `list_tables`, `list_columns`. With the CLI:
+With MCP: `search_catalog`, `get_dataset`, `list_columns`. With the CLI:
 
 ```bash
 uvx queria list                     # list datasets
