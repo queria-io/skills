@@ -62,11 +62,11 @@ The tool is there only when the user has connected an account.
 
 Good — specific, reproducible, no data pasted in:
 
-> `e_stat.main.mart_population` は2024年までしか入っていない。2025年の推計人口
-> （総務省が2025年4月公表）を取り込んでほしい。`area` 別の時系列で使いたい。
+> `e_stat.population_estimates.population_by_prefecture_annual` は2024年までしか入っていない。2025年の推計人口
+> （総務省が2025年4月公表）を取り込んでほしい。`area_code` 別の時系列で使いたい。
 
-> `zipcode.main.mart_zipcode` の `lg_code` が5桁の行と6桁の行が混ざっていて、
-> `lg_code.main.mart_lg_code` と直接 JOIN できない。`SELECT DISTINCT length(lg_code)`
+> `zipcode.addresses.postal_codes` の `local_government_code` が5桁の行と6桁の行が混ざっていて、
+> `lg_code.main.mart_lg_code` と直接 JOIN できない。`SELECT DISTINCT length(local_government_code)`
 > で再現する。
 
 Bad:
