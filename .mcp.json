@@ -2,7 +2,7 @@
   "mcpServers": {
     "queria": {
       "type": "http",
-      "url": "https://mcp.queria.io"
+      "url": "https://mcp.queria.io/hub"
     }
   }
 }

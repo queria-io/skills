@@ -13,21 +13,26 @@ only for what Queria cannot hold (rents, very recent openings, opening hours).
 
 ## Tools
 
-The trade area functions below run only in the Queria MCP server, so this skill uses the
-MCP tools when they are there, even with a shell:
+The numbers around a point come from the GIS tools of the Queria connector
+`https://mcp.queria.io/gis`, so this skill uses the MCP tools when they are there, even with
+a shell:
 
+- `get_area_stats` gives population, households, sex and age bands and facility counts in a
+  circle (`latitude`, `longitude`, `radius` in m) or a travel-time area (`travel`), for one
+  point or up to 20 candidate `points` at once with the same area. It apportions 250m
+  meshes by the share inside the area; with `stats: ["meshes"]` it returns each mesh with
+  its share.
 - `query` runs one SELECT on the server and returns the rows to you. Use it to read numbers
   and decide the next SQL — this loop is where the analysis happens. It is there once the
   user has signed in, and calls are counted (the free plan has 50 a week), so put related
   checks into one SQL. If it says the allowance is used up, stop exploring and answer from
   what you have. If it is not in your tool list (some organisation tokens lack it), explore
-  with the CLI below and run the trade area functions in `show_chart`.
+  with the CLI below.
 - `show_chart` shows a table, chart or map of a SQL result to the user. Use it for the final
   comparison the user should look at, not to explore.
-- Trade area SQL functions, called inside the SQL of `query` or `show_chart`, each taking
-  `(lng, lat, radius_m)`: `trade_area_population` (population and households with sex, age and
-  household breakdowns), `trade_area_meshes` (each 250m mesh in the circle with its `share`), `trade_area_facilities`
-  and `trade_area_land_prices`. Their columns are in `read_doc('mcp')`.
+- The SQL function `within_radius(latitude, longitude, point_latitude, point_longitude, radius)`
+  keeps the rows of a table with points (shops, land price points) inside a radius. Use it in
+  a `WHERE` in `query` or `show_chart`.
 - `search_catalog`, `list_columns` to find and check tables. Check columns before writing SQL; the
   names below are starting points, not a schema.
 
@@ -38,12 +43,12 @@ Tables below are written as they go in SQL: dataset, schema and table, as in
 The schema is part of the name; do not replace it with `main`.
 
 Without the MCP tools, `uvx queria sql "<query>"` runs the same SQL from a shell, but the
-trade area functions are not there. This is the one place to approximate them: count the
+GIS tools are not there. This is the one place to approximate them: count the
 small areas of `e_stat.boundary.small_area` (`jinko`, `setai`) whose point lies within the
 radius. Narrow by a box on `x_code` / `y_code` first and measure with
 `ST_Distance_Spheroid` (see the distance recipe in the queria skill's
 `references/sql-recipes.md`) rather than taking `ST_Centroid` of every polygon. Say that the
-numbers are approximate, and suggest the connector (`https://mcp.queria.io`) for the exact
+numbers are approximate, and suggest the connector (`https://mcp.queria.io/gis`) for the exact
 ones.
 
 ## The method
@@ -69,21 +74,20 @@ ones.
 
    That gives five to eight candidates. If the area has fewer than four stations, add
    meshes until there are five. When customers come by car, take only the top two stations
-   and add meshes until there are five. Give each a name and a point (lng, lat).
+   and add meshes until there are five. Give each a name and a point (latitude, longitude).
 
 3. Measure every candidate the same way — the same radius and the same year. One table,
    one row per candidate. The radius is 800m (about a 10-minute walk) when customers or
    residents arrive on foot, and 3km when they come by car; use another only when the user
-   asks for it, and say which one you used. The trade area functions take up to 3km.
-   - Residents: `trade_area_population` gives population and households with the age mix
-     (`population_under_15`, `population_15_64`, `population_65_over`, `population_75_over`…)
-     and household types, apportioned from 250m meshes by the share inside the circle
+   asks for it, and say which one you used. `get_area_stats` takes all candidates as `points` in one call.
+   - Residents: `get_area_stats` gives population and households with the age mix,
+     apportioned from 250m meshes by the share inside the circle
    - Daytime population: `population_estimates.daytime.small_area` or
      `.daytime.mesh_1km` (estimates; see their descriptions)
    - Competitors and complements: `overturemaps.places.place` by `taxonomy_primary`
      (`dessert_shop`, `cafe`, `coffee_shop`, `bakery`…). `basic_category` is coarser —
      dessert shops sit under `casual_eatery` there. Chains are also in `alltheplaces.places.place`
-   - Land prices: `trade_area_land_prices`, or `search_catalog` for 地価
+   - Land prices: `search_catalog` for 地価, then `within_radius` on the land price points
    - Anything the purpose needs beyond these: `search_catalog` with `keys` (`small_area`, `mesh`,
      `city`) finds tables you can join on the same areas
 
@@ -99,8 +103,8 @@ ones.
    an estimate built on 2016 employment figures, Overture misses small and new shops,
    coverage of a dataset is partial. Say which way each limit pushes the numbers.
 
-7. Offer the next step. Compare the top two by walking time instead of a circle (a `gis`
-   block in a page, Pro plan only), add land prices or rents, or write it up as a page
+7. Offer the next step. Compare the top two by walking time instead of a circle
+   (`get_area_stats` with `travel`), add land prices or rents, or write it up as a page
    (queria-write-page).
 
 ## Pitfalls

@@ -25,65 +25,59 @@ Use the first one that works.
    (https://docs.queria.io/connection/authentication) or go to 2.
 2. **Queria MCP tools** (`search_catalog`, `query`, …) in your tool list: use them. This is
    the route in claude.ai, the Claude apps and Cowork.
-3. **Neither**: tell the user to add the connector `https://mcp.queria.io`
+3. **Neither**: tell the user to add the connector `https://mcp.queria.io/hub`
    (https://docs.queria.io/ai-chat) and stop. Do not answer from memory or web articles
    when the question is about the numbers Queria holds.
 
-One exception to the order: the trade area functions below exist only in the MCP server.
-For numbers around a point, use `query` when the MCP tools are there, even with a shell.
-`query` is not offered to every account (some organisation tokens lack it); without it,
-call the trade area functions in the SQL of `show_chart`.
+One exception to the order: numbers around a point (the population of a trade area or a
+travel-time area) come from the GIS tools of the connector `https://mcp.queria.io/gis`. Use
+them when they are there, even with a shell (see below).
 
 | Step | MCP tool | CLI |
 |---|---|---|
-| Find datasets, tables, columns | `search_catalog` (`keyword`, `keys`, `area`, `theme`, `year`), `list_datasets` | `uvx queria search <keyword>`, `uvx queria list` |
-| Licence and source | `get_dataset` | `uvx queria info <dataset>` |
-| Tables and columns | `list_tables`, `list_columns(dataset, table)` | `uvx queria schema <dataset>`, `uvx queria columns <dataset> [table]` |
+| Find datasets, tables, columns | `search_catalog` (`keyword`, `keys`, `area`, `theme`, `year`; with no arguments it lists datasets) | `uvx queria search <keyword>`, `uvx queria list` |
+| Licence, source and tables | `get_dataset` | `uvx queria info <dataset>` |
+| Columns | `list_columns(dataset, table)` | `uvx queria schema <dataset>`, `uvx queria columns <dataset> [table]` |
 | Run SQL, read the rows | `query(sql, datasets)` | `uvx queria sql "<query>"` |
 | Show the result to the user | `show_chart` (table, chart or map in the conversation) | `--out result.csv` and hand the file on |
-| Docs | `list_docs`, `read_doc` | `uvx queria docs list`, `uvx queria docs show <name>` |
+| Docs | `read_doc` (without a name it lists the pages) | `uvx queria docs list`, `uvx queria docs show <name>` |
 | Report a gap | `submit_feedback` | `uvx queria feedback send` |
 
 `list_columns` takes the dataset and the table separately:
 `list_columns(dataset="nlftp", table="station_passenger")`, not `railway.station_passenger`.
 
-## Numbers around a point: use the trade area functions
+## Numbers around a point: use the GIS tools
 
-For anything inside a radius of a point — 「つくば駅から 1km 以内の人口」, households near an
-address, shops or land prices around a station — call these functions inside the SQL of
-`query` or `show_chart`. **Do not compute overlaps of meshes or small areas with a circle
-yourself**: it takes minutes and the numbers will not match Queria's.
+For the population and households inside a radius or a travel-time area of a point —
+「つくば駅から 1km 以内の人口」, households near a station, a 10-minute walk from a site — call
+`get_area_stats` (on `https://mcp.queria.io/gis`). It apportions the 250m meshes of the 2020
+Census by the share of each mesh inside the area. **Do not compute overlaps of meshes or
+small areas with a circle yourself**: it takes minutes and the numbers will not match
+Queria's.
 
-| Function `(lng, lat, radius_m)` | Returns |
+| Tool | Use it for |
 |---|---|
-| `trade_area_population` | one row: `population`, `households`, by sex and age (`population_65_over`…), household types, `meshes` |
-| `trade_area_meshes` | each 250m mesh the circle touches: `mesh_code`, `share`, and the same columns as `trade_area_population` (already multiplied by `share`) |
-| `trade_area_facilities` | shops and facilities: `name`, `industry_name`, `longitude`, `latitude`, `address`… |
-| `trade_area_land_prices` | land price points: `current_price` (yen/m²), `year`, `use_category`… |
+| `get_area_stats` | population, age bands, households and facility counts in a circle (`latitude`, `longitude`, `radius` in m), a travel-time area (`travel`), a city (`city_code`) or several candidate points at once (`points`) |
+| `find_places`, `find_nearby_places` | the point of a station, place or address, and the shops around it |
+| `get_place_profile` | zoning, hazards and elevation of a point |
 
-The radius is 100–3000 m. The tables they read are added for you; list only the datasets
-your own SQL reads in `datasets`. Take the point from the data in the same SQL, not from
-memory. A station name repeats across Japan and across lines, so narrow it by operator or
-area:
+To keep the rows of any table with points inside a radius (shops, land price points), use
+the SQL function `within_radius(latitude, longitude, point_latitude, point_longitude, radius)`
+in a `WHERE` in `query` or `show_chart`:
 
 ```sql
-WITH s AS (
-  SELECT station_name, operator,
-         ST_X(ST_Centroid(geometry)) AS lng, ST_Y(ST_Centroid(geometry)) AS lat
-  FROM nlftp.railway.station
-  WHERE station_name = 'つくば'
-)
-SELECT s.*, p.*
-FROM s, LATERAL trade_area_population(s.lng, s.lat, 1000) p
+SELECT name, latitude, longitude
+FROM poi.places.place
+WHERE within_radius(36.0827, 140.1112, latitude, longitude, 800)
 ```
 
-(`query(sql, datasets=["nlftp"])`.) `trade_area_population` already has the age mix and
-household types inside the circle.
+Take the point from the data or from `find_places`, not from memory. A station name repeats
+across Japan and across lines, so narrow it by operator or area.
 
-These functions exist only in the MCP server. With only the CLI, say that the exact radius
-numbers need the connector or https://queria.io/maps, rather than rebuilding the circle
-overlaps by hand. For a location comparison, queria-compare-areas describes a rougher
-count by small-area point that it labels as approximate.
+Without the GIS tools, say that the exact numbers need the connector
+`https://mcp.queria.io/gis` or https://queria.io/maps, rather than rebuilding the circle
+overlaps by hand. For a location comparison, queria-compare-areas describes a rougher count
+by small-area point that it labels as approximate.
 
 ## Exploration workflow
 
@@ -98,7 +92,7 @@ count by small-area point that it labels as approximate.
 
 With the CLI, show the result as a table in your answer, or write it with `--out` for
 another tool. With MCP, `query` is counted (the free plan allows 50 a week), so put related checks into
-one SQL and learn tables from `list_tables` / `list_columns` rather than from `query`. If
+one SQL and learn tables from `get_dataset` / `list_columns` rather than from `query`. If
 it says the allowance is used up, stop exploring and answer from what you have. Write the
 answer in full (verdict, reasons, limits of the data) and call `show_chart` once at the end
 for the table, chart or map; do not run the same final SQL with `query` first. For numbers
