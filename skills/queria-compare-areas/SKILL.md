@@ -37,15 +37,15 @@ a shell:
   names below are starting points, not a schema.
 
 Tables below are written as they go in SQL: dataset, schema and table, as in
-`nlftp.railway.station_passenger` (dataset `nlftp`, schema `railway`, table
-`station_passenger`). `list_columns` takes the dataset and the table on their own —
-`list_columns(dataset="nlftp", table="station_passenger")`, not `railway.station_passenger`.
+`nlftp.railway.passengers_by_station_annual` (dataset `nlftp`, schema `railway`, table
+`passengers_by_station_annual`). `list_columns` takes the dataset and the table on their own —
+`list_columns(dataset="nlftp", table="passengers_by_station_annual")`, not `railway.passengers_by_station_annual`.
 The schema is part of the name; do not replace it with `main`.
 
 Without the MCP tools, `uvx queria sql "<query>"` runs the same SQL from a shell, but the
 GIS tools are not there. This is the one place to approximate them: count the
-small areas of `e_stat.boundary.small_area` (`jinko`, `setai`) whose point lies within the
-radius. Narrow by a box on `x_code` / `y_code` first and measure with
+small areas of `e_stat.boundary.small_area_boundaries` (`population`, `households`) whose point lies within the
+radius. Narrow by a box on `centroid_longitude` / `centroid_latitude` first and measure with
 `ST_Distance_Spheroid` (see the distance recipe in the queria skill's
 `references/sql-recipes.md`) rather than taking `ST_Centroid` of every polygon. Say that the
 numbers are approximate, and suggest the connector (`https://mcp.queria.io/gis`) for the exact
@@ -62,14 +62,14 @@ ones.
 2. Build candidates from the data, in this order, and list them before measuring. Do not
    start from a list you remember. A station or mesh within 800m of a candidate already
    taken is the same place; skip it and take the next one.
-   1. Stations inside the area: `nlftp.railway.station_passenger` (passengers per day by
+   1. Stations inside the area: `nlftp.railway.passengers_by_station_annual` (passengers per day by
       year), picked by location and summed by `station_group_code` (see Pitfalls). Rank
       them by the latest year each one has a count — some have none in 2024 — and take
       the top four. Use the centroid of the group's `geometry` as the point.
-   2. Where shops cluster: count `overturemaps.places.place` by `mesh3` (1km mesh) for the
+   2. Where shops cluster: count `overturemaps.places.place` by `mesh_1km_code` (1km mesh) for the
       places inside the area and add the two meshes with the most places. Use the centroid
-      of the mesh in `e_stat.boundary.mesh_1km` as the point (`mesh_code` is VARCHAR, so
-      cast `mesh3`).
+      of the mesh in `e_stat.boundary.mesh_1km_boundaries` as the point (`mesh_code` is VARCHAR, so
+      cast `mesh_1km_code`).
    3. Places the user named.
 
    That gives five to eight candidates. If the area has fewer than four stations, add
@@ -82,8 +82,8 @@ ones.
    asks for it, and say which one you used. `get_area_stats` takes all candidates as `points` in one call.
    - Residents: `get_area_stats` gives population and households with the age mix,
      apportioned from 250m meshes by the share inside the circle
-   - Daytime population: `population_estimates.daytime.small_area` or
-     `.daytime.mesh_1km` (estimates; see their descriptions)
+   - Daytime population: `population_estimates.daytime.population_by_small_area` or
+     `.daytime.population_by_mesh_1km` (estimates; see their descriptions)
    - Competitors and complements: `overturemaps.places.place` by `taxonomy_primary`
      (`dessert_shop`, `cafe`, `coffee_shop`, `bakery`…). `basic_category` is coarser —
      dessert shops sit under `casual_eatery` there. Chains are also in `alltheplaces.places.place`
@@ -109,12 +109,12 @@ ones.
 
 ## Pitfalls
 
-- 国勢調査の小地域 tables (`census_small_area_*`) mix levels in `area`: 5-digit municipalities,
+- 国勢調査の小地域 tables (`census.*_and_small_area`) mix levels in `area_code`: 5-digit municipalities,
   9-digit 町丁・字等 and their 11-digit 丁目. Summing a table on its own, filter by `area_level`
-  first. Joined to `e_stat.boundary.small_area`, do not filter: the polygons are already one
+  first. Joined to `e_stat.boundary.small_area_boundaries`, do not filter: the polygons are already one
   layer of 9 and 11 digits without overlap, and keeping only `small_area` drops the 丁目-split
-  areas (about 64% of the population). Sex and age are both in `cat01` / `age_class`, and
-  `cat01` holds the 総数, 5-year bands and the 15歳未満 / 15〜64 / 65歳以上 groups side by side;
+  areas (about 64% of the population). Sex and age are both in `item_code` / `age_class`, and
+  `item_code` holds the 総数, 5-year bands and the 15歳未満 / 15〜64 / 65歳以上 groups side by side;
   pick codes that do not overlap. The `secrecy` column is the 秘匿・合算 flag.
   秘匿 rows hold 0 — those people are counted in a neighbouring 合算 area, so a 0 there does
   not mean nobody lives there.

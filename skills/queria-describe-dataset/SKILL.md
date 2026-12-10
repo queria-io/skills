@@ -36,7 +36,7 @@ description: |-
 
   - 市区町村と政令指定都市の区の行があるので、area_level で絞らずに合計すると二重に数えます
   - 工事費予定額は2019年までで、秘匿の値は NULL です
-  - 地域コードは各年の時点のもので、合併で消えたコードは soumu.code.municipality にありません
+  - 地域コードは各年の時点のもので、合併で消えたコードは soumu.code.municipalities にありません
 ```
 
 Write descriptions and guides in plain です・ます Japanese for Japanese datasets.
@@ -91,8 +91,8 @@ Write the columns, grain and caveats of each table in the table's guide.
 
 ## Where the files go
 
-A table's file is named after its table: `census/census_municipality.tabledoc.yml`
-describes `census.census_municipality`, and `census_municipality.md` beside it is its guide.
+A table's file is named after its table: `census/population_and_households_by_city_2020.tabledoc.yml`
+describes `census.population_and_households_by_city_2020`, and `population_and_households_by_city_2020.md` beside it is its guide.
 With dbt, put them next to the model's `.sql` as `<model>.tabledoc.yml` and `<model>.md`; the
 model's `schema` and `alias` name the table. Other documents sit wherever you like and are
 listed under `documents:` of the dataset, a schema or a table. A document named `README.md`
@@ -113,13 +113,13 @@ tabledoc.yml
 docs/
   catalog.md                                       # a guide that spans schemas
   census/README.md                                 # the census schema
-models/census/census_municipality.sql
-models/census/census_municipality.tabledoc.yml     # census.census_municipality: description
-models/census/census_municipality.md               # its guide
+models/census/census_population_and_households_by_city_2020.sql
+models/census/census_population_and_households_by_city_2020.tabledoc.yml  # census.population_and_households_by_city_2020: description
+models/census/census_population_and_households_by_city_2020.md            # its guide
 ```
 
 ```yaml
-# models/census/census_municipality.tabledoc.yml
+# models/census/census_population_and_households_by_city_2020.tabledoc.yml
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
 title: 市区町村別人口
 description: |-

@@ -44,7 +44,7 @@ them when they are there, even with a shell (see below).
 | Report a gap | `submit_feedback` | `uvx queria feedback send` |
 
 `list_columns` takes the dataset and the table separately:
-`list_columns(dataset="nlftp", table="station_passenger")`, not `railway.station_passenger`.
+`list_columns(dataset="nlftp", table="passengers_by_station_annual")`, not `railway.passengers_by_station_annual`.
 
 ## Numbers around a point: use the GIS tools
 
@@ -67,7 +67,7 @@ in a `WHERE` in `query` or `show_chart`:
 
 ```sql
 SELECT name, latitude, longitude
-FROM poi.places.place
+FROM poi.places.places
 WHERE within_radius(36.0827, 140.1112, latitude, longitude, 800)
 ```
 
@@ -103,15 +103,14 @@ by area, give `show_chart` a `map` (`read_doc('charts')`).
 The engine is DuckDB, so write DuckDB SQL rather than PostgreSQL-shaped SQL.
 Dialect reference: https://duckdb.org/docs/stable/sql/introduction
 
-Reference tables as `dataset.schema.table` (e.g. `zipcode.main.mart_zipcode`). The schema
+Reference tables as `dataset.schema.table` (e.g. `zipcode.addresses.postal_codes`). The schema
 is part of the name; do not replace it with `main`. Referencing several datasets attaches
 them all, so you can join across them (with `query`, list each one in `datasets`).
-Analysis-ready tables use the `mart_` prefix (`raw_` is raw data, `stg_` is intermediate).
 
 ```sql
 SELECT g.prefecture, g.city, COUNT(*) AS zip_count
-FROM zipcode.main.mart_zipcode z
-JOIN lg_code.main.mart_lg_code g ON z.lg_code = g.lg_code
+FROM zipcode.addresses.postal_codes z
+JOIN lg_code.main.mart_lg_code g ON z.local_government_code = g.lg_code
 GROUP BY 1, 2 ORDER BY zip_count DESC
 ```
 
@@ -123,8 +122,8 @@ tables you can join on it.
 
 - `lg_code`: national local government code (全国地方公共団体コード). `lg_code.main.mart_lg_code`
   is the join hub, holding the 6-digit `lg_code` and the 5-digit `lg_code_5`. The 5-digit
-  `area` column in e-Stat municipality-level tables joins to `lg_code_5`
-- `corporate_number`: corporate number (法人番号). Joins corporate datasets to each other
+  `area_code` column in e-Stat municipality-level tables joins to `lg_code_5`
+- `legal_entity_number`: corporate number (法人番号). Joins corporate datasets to each other
 - `key_code`: joins boundary polygons (e.g. census small areas) to statistics
 
 See `references/sql-recipes.md` for common queries.
