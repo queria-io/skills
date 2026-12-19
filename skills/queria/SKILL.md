@@ -102,11 +102,12 @@ by area, give `show_chart` a `map` (`read_doc('charts')`).
 
 Start with the comparison the reader needs. Choose the chart, emphasis and order to
 make it easy to see. Give units, source and any limits on the conclusion. Make the
-key point readable without hover or color alone. Keep the SQL and Mosaic spec with
-the figure so another person can change the data and redraw it.
+key point readable without hover or color alone. Put the metric, unit and comparison
+conditions in the chart itself so they survive a standalone export.
 
-When you can render locally, follow [Check a chart](references/check-chart.md)
-before handing it over. Inspect the actual output size and a narrow screen in
+Deliver editable Queria Markdown alongside the figure. Follow
+[Check a chart](references/check-chart.md) to reopen the final file and redraw
+from its SQL and Mosaic spec. Inspect the actual output size and a narrow screen in
 light and dark, fix problems and render again. If you only have MCP, use
 `show_chart` as above and say which checks you could not run.
 
