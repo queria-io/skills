@@ -1,6 +1,6 @@
 ---
 name: queria
-description: Explore and query Queria's public Japanese open data (data.queria.io) with read-only DuckDB SQL, through the Queria MCP connector (search_catalog, list_columns, query, show_chart) or the queria CLI. Covers population down to 町丁目 and mesh, the numbers around a station or address (駅周辺・半径・商圏の人口や世帯), postal codes (郵便番号), corporate numbers (法人番号), e-Stat government statistics (政府統計), national land numerical information (国土数値情報), shops and facilities, land prices, calendars, municipality codes, and more, with cross-dataset joins. Use when asked to find or use data via Queria, look up numbers for a place in Japan, explore Japanese open data (日本のオープンデータ), or join datasets across sources. Also covers reporting missing datasets, data defects, and documentation errors back to Queria.
+description: Explore and query Queria's public Japanese open data (data.queria.io) with read-only DuckDB SQL, through the Queria MCP connector (search_catalog, list_columns, query, show_chart) or the queria CLI. Covers population down to 町丁目 and mesh, the numbers around a station or address (駅周辺・半径・商圏の人口や世帯), postal codes (郵便番号), corporate numbers (法人番号), e-Stat government statistics (政府統計), national land numerical information (国土数値情報), shops and facilities, land prices, calendars, municipality codes, and more, with cross-dataset joins. Use when asked to find or use data via Queria, look up numbers for a place in Japan, explore Japanese open data (日本のオープンデータ), join datasets across sources, or make an editable Queria chart (グラフ・可視化). Also covers reporting missing datasets, data defects, and documentation errors back to Queria.
 ---
 
 # Queria Open Data Exploration
@@ -98,6 +98,21 @@ answer in full (verdict, reasons, limits of the data) and call `show_chart` once
 for the table, chart or map; do not run the same final SQL with `query` first. For numbers
 by area, give `show_chart` a `map` (`read_doc('charts')`).
 
+### Making a chart
+
+- Give each chart one point. Choose the chart, emphasis and order so readers
+  can see it without hovering or relying on color alone.
+- State the finding in the headline.
+- Keep only the words needed to read the figure on its own. Include the metric,
+  unit, comparison conditions, a short source and any essential qualification.
+- Put detailed measurement methods and supporting observations in the article.
+
+Deliver editable Queria Markdown alongside the figure. Follow
+[Check a chart](references/check-chart.md) to reopen the final file and redraw
+from its SQL and Mosaic spec. Inspect the actual output size and a narrow screen in
+light and dark, fix problems and render again. If you only have MCP, use
+`show_chart` as above and say which checks you could not run.
+
 ### Writing SQL
 
 The engine is DuckDB, so write DuckDB SQL rather than PostgreSQL-shaped SQL.
@@ -146,8 +161,7 @@ not interested, drop it. See `references/feedback.md`.
 
 - Choosing where to open a shop or where to live: queria-compare-areas
 - Writing the result up as a page on queria.io: queria-write-page
-- Without MCP, write results with `--out result.parquet` and hand them to a charting or
-  analysis skill
+- For another analysis tool, export results with `--out result.parquet`
 
 ## Constraints
 
