@@ -100,10 +100,12 @@ by area, give `show_chart` a `map` (`read_doc('charts')`).
 
 ### Making a chart
 
-Start with the comparison the reader needs. Choose the chart, emphasis and order to
-make it easy to see. Give units, source and any limits on the conclusion. Make the
-key point readable without hover or color alone. Put the metric, unit and comparison
-conditions in the chart itself so they survive a standalone export.
+- Give each chart one point. Choose the chart, emphasis and order so readers
+  can see it without hovering or relying on color alone.
+- State the finding in the headline.
+- Keep only the words needed to read the figure on its own. Include the metric,
+  unit, comparison conditions, a short source and any essential qualification.
+- Put detailed measurement methods and supporting observations in the article.
 
 Deliver editable Queria Markdown alongside the figure. Follow
 [Check a chart](references/check-chart.md) to reopen the final file and redraw
