@@ -29,5 +29,8 @@ async function check(spec, options, outputWidth) {
 3. Look at the exported figure too. The checks measure SVG text boxes. They can
    miss low contrast, hidden marks and text touching bars or lines. For an SVG
    already on the page, use `inspectLabels(svg)` after layout and font loading.
+4. Hover or tap a mark and compare its tooltip with the source. If it exposes
+   layout coordinates, show the original metric and unit or disable the tip on
+   that mark with `tip: false` when the values are already visible.
 
 See the [JavaScript guide](https://docs.queria.io/en/connection/javascript) for rendering options.
