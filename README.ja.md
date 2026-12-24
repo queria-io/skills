@@ -74,7 +74,7 @@ npx skills add queria-io/skills
 | queria-write-page | SQL とグラフでレポートを書き、`create_report` か `queria report create` で保存する |
 | queria-compare-areas | 出店・住まい選びなど場所の判断を、人口・昼間人口・駅・競合・地価で候補地を比べて答える |
 
-スキルの本体は [skills/queria/SKILL.md](skills/queria/SKILL.md)、定番クエリは [references/sql-recipes.md](skills/queria/references/sql-recipes.md)、問題の報告手順は [references/feedback.md](skills/queria/references/feedback.md) を参照。
+スキルの本体は [skills/queria/SKILL.md](skills/queria/SKILL.md)、企業の開示・商圏・自治体の政策を分析する前に知っておくことは [references/knowledge](skills/queria/references/knowledge)、定番クエリは [references/sql-recipes.md](skills/queria/references/sql-recipes.md)、問題の報告手順は [references/feedback.md](skills/queria/references/feedback.md) を参照。
 
 探索中に「このデータがない」「この列がおかしい」「ドキュメントが違う」と気づいたら、`submit_feedback` か `uvx queria feedback send` で Queria に報告できる。送信前に必ず本文の全文が表示され、同意なしに送られることはない。エージェントが代わりに送るには、事前の明示的な許可が必要。
 
