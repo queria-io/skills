@@ -74,7 +74,7 @@ You can also clone this repository and copy the skill folder into your agent's s
 | queria-write-page | Writing a report from SQL and charts, and saving it with `create_report` or `queria report create` |
 | queria-compare-areas | Comparing places in Japan for a location decision (where to open a shop, where to live) from population, daytime population, stations, competitors and land prices |
 
-The skill itself lives in [skills/queria/SKILL.md](skills/queria/SKILL.md); common queries are in [references/sql-recipes.md](skills/queria/references/sql-recipes.md), and how to report problems is in [references/feedback.md](skills/queria/references/feedback.md).
+The skill itself lives in [skills/queria/SKILL.md](skills/queria/SKILL.md); what to know before analyzing companies, trade areas and public policy is in [references/knowledge](skills/queria/references/knowledge), common queries are in [references/sql-recipes.md](skills/queria/references/sql-recipes.md), and how to report problems is in [references/feedback.md](skills/queria/references/feedback.md).
 
 If you run into a missing dataset, wrong data or a mistake in the documentation, the skill can report it with `submit_feedback` or `uvx queria feedback send`. The agent shows you the exact text first and sends it only if you agree.
 

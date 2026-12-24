@@ -79,6 +79,19 @@ Without the GIS tools, say that the exact numbers need the connector
 overlaps by hand. For a location comparison, queria-compare-areas describes a rougher count
 by small-area point that it labels as approximate.
 
+## Domain knowledge: read it before you choose a table
+
+Table and column names do not tell you everything a field takes for granted. When the
+question belongs to one of these fields, read `foundation.md` and the file for the field before
+the first SQL. For a plain lookup outside them, skip this.
+
+| Question about | Read |
+|---|---|
+| counting or adding up places or companies, joining codes, dates | [foundation.md](references/knowledge/foundation.md) |
+| company results, securities, screening, backtests | [securities.md](references/knowledge/securities.md) |
+| shops and facilities: how many, per person, which region has more, competitors, trade areas | [area-marketing.md](references/knowledge/area-marketing.md) |
+| budgets, projects, municipal finance, comparing municipalities | [public-policy.md](references/knowledge/public-policy.md) |
+
 ## Exploration workflow
 
 1. Discover: `search_catalog(keyword="人口 小地域")` or `uvx queria search 人口`. A place name
