@@ -2,9 +2,9 @@
 
 [日本語](README.ja.md)
 
-A collection of [Agent Skills](https://agentskills.io/) for exploring Queria's public Japanese open data ([data.queria.io](https://queria.io)). Discover datasets, inspect schemas, run read-only SQL, and join across datasets — all in natural language from any supported agent.
+[Agent Skills](https://agentskills.io/) for working with the Japanese open data on [Queria](https://queria.io). Ask a question in plain language, and your agent finds the datasets, checks their columns and runs read-only SQL, joining datasets where needed.
 
-Explore postal codes, NTA corporate numbers, gBizINFO, e-Stat government statistics, real estate prices, national land numerical information (GIS), municipality codes, calendars, and more, joining across independent datasets. The list of available datasets is always discovered dynamically from the catalog.
+The data includes postal codes, corporate numbers from the National Tax Agency, gBizINFO, government statistics from e-Stat, real estate prices, National Land Numerical Information (GIS), municipality codes and calendars. The skills look up the current list of datasets in the catalog each time.
 
 ## Installation
 
@@ -68,7 +68,7 @@ You can also clone this repository and copy the skill folder into your agent's s
 
 | Skill | Useful for |
 | --- | --- |
-| queria | Discovering Japanese open data, inspecting schemas, read-only SQL, cross-dataset joins, CSV/Parquet export, reporting gaps back to Queria |
+| queria | Finding Japanese open data, checking table columns, running read-only SQL, joining datasets, exporting to CSV/Parquet, reporting missing data to Queria |
 | queria-publish-dataset | Publishing a dataset of your own: registering it, declaring it, building, pushing |
 | queria-describe-dataset | Writing short dataset, table and column descriptions with the details in the README, and naming columns after schema.org and the GIF vocabulary |
 | queria-write-page | Writing a report from SQL and charts, and saving it with `create_report` or `queria report create` |
@@ -76,11 +76,11 @@ You can also clone this repository and copy the skill folder into your agent's s
 
 The skill itself lives in [skills/queria/SKILL.md](skills/queria/SKILL.md); common queries are in [references/sql-recipes.md](skills/queria/references/sql-recipes.md), and how to report problems is in [references/feedback.md](skills/queria/references/feedback.md).
 
-When exploration turns up a missing dataset, a data defect, or a documentation error, the skill can report it with `submit_feedback` or `uvx queria feedback send`. Nothing is ever sent without you seeing the exact text and agreeing to it, and agents need your explicit permission before they can send anything at all.
+If you run into a missing dataset, wrong data or a mistake in the documentation, the skill can report it with `submit_feedback` or `uvx queria feedback send`. The agent shows you the exact text first and sends it only if you agree.
 
 Through the connector, results are shown as a table, chart or map with `show_chart`. With the CLI, results are exported to CSV/Parquet for other tools.
 
-If you publish data rather than consume it, the two publishing skills cover the whole path from `queria create` to a dataset someone else can read. The reference is at [docs.queria.io/en/publish](https://docs.queria.io/en/publish).
+If you want to publish data, the two publishing skills take you from `queria create` to a dataset other people can read. The reference is at [docs.queria.io/en/publish](https://docs.queria.io/en/publish).
 
 ## Requirements
 
@@ -99,7 +99,7 @@ The skills contain only instructions; they send nothing themselves. The SQL the 
 
 ## How it works
 
-Queria publishes each dataset as a DuckLake catalog. The queria CLI ATTACHes DuckLake read-only and queries it, just like the web app. The dataset list and all schemas are consolidated into `mart_*` tables in the `catalog` dataset, which `list` / `search` / `info` use for discovery. Compatibility between the catalog format and the CLI is managed by the CLI, which reports required upgrades in its error messages.
+Queria publishes each dataset as a DuckLake catalog. The queria CLI ATTACHes DuckLake read-only and queries it, just like the web app. The list of datasets and their schemas is in the `mart_*` tables of the `catalog` dataset, which `list`, `search` and `info` read. If the catalog format needs a newer CLI, the error message tells you to upgrade.
 
 ## License
 
