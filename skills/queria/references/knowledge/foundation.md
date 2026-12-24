@@ -12,12 +12,14 @@ you write SQL.
 | Legal entity | Municipality of its head office | `legal_entity_number` → `houjin_bangou.legal_entities.legal_entity_numbers`, then `city_code` |
 | Shop or facility | Municipality | `city_code` in `poi.places.places` |
 | Shop or facility | Operating company | `operator_legal_entity_number` in `poi.places.places` (often NULL) |
-| Small area (町丁・字等) | Municipality | first 5 digits of the 9- or 11-digit code |
-| Municipality | Prefecture | first 2 digits of the code |
+| Small area (町丁・字等) | Municipality | `key_code` in `e_stat.boundary.small_area_boundaries`; `prefecture_code \|\| city_code` is the municipality (2020 census) |
+| Municipality | Prefecture | `area_code` → `prefecture_code` in `soumu.code.municipalities` |
 | 250m mesh | 1km mesh | first 8 of the 10 digits |
 
 - A municipality code has 5 digits, or 6 with a check digit. Join on the first 5, as text: a
   numeric cast drops the leading zero.
+- Codes change with mergers and reorganized wards. Join sources of the same date. When a code
+  finds no match, look for the new one in `soumu.code.municipality_changes`.
 - A mesh crosses municipal borders, so its code does not give the municipality.
 - The address of a legal entity is its registered head office. It does not say where the
   company has factories, shops or employees.

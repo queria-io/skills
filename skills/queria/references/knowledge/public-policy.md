@@ -43,45 +43,27 @@ QUALIFY row_number() OVER (PARTITION BY project_id, budget_year ORDER BY review_
 
 ## Similar municipalities
 
-"Similar" has an official meaning: the 類似団体 groups of the Ministry of Internal Affairs. The
-group comes from the legal type, then population, then industry.
+"Similar" has an official meaning: the 類似団体 types of the Ministry of Internal Affairs. The type
+comes from the legal status of the city, then population, then industry. Do not work it out or
+choose peers by population alone. Look it up in `soumu.similar_municipality`:
 
-1. Type, `entity_category_code` in `e_stat.local_finance.fiscal_capacity_by_city_annual`:
-   designated city `1`, special ward `2`, core city `8`, former special city `9`, other city
-   `3` and `4`, town or village `5`. Types 1, 2, 8 and 9 are groups of their own, with no
-   further split.
-2. Other cities: registered population (住民基本台帳) of 50,000, 100,000 and 150,000 as the steps;
-   then the share of workers in the secondary and tertiary sectors (90%), then in the tertiary
-   sector (65% when the first is met, 55% when not).
-3. Towns and villages: population steps of 5,000, 10,000, 15,000 and 20,000; then 80%, then 60%
-   when the first is met.
-
-Divide by all workers, including those whose industry is unknown. The shares in
-`soumu.local_finance` leave them out, so they put too many cities in the service group. Peers
-of an ordinary city with 100,000 to 150,000 people and a service economy:
+- `types_by_city_annual`: the type of each municipality by fiscal year, such as `都市Ⅳ-3`
+- `types`: what each type means, as ranges of population and industry shares
 
 ```sql
-WITH workers AS (
-  SELECT area_code AS city_code,
-         max(value) FILTER (item_name = 'F1102_就業者数') AS total,
-         max(value) FILTER (item_name = 'F2211_第2次産業就業者数') AS secondary,
-         max(value) FILTER (item_name = 'F2221_第3次産業就業者数') AS tertiary
-  FROM e_stat.social_demographic_statistics.labor_by_city_annual
-  WHERE year = 2020 GROUP BY ALL
-)
 SELECT o.entity_name, o."経常収支比率", o."財政力指数"
-FROM soumu.local_finance.overview_by_city_annual o
-JOIN e_stat.local_finance.fiscal_capacity_by_city_annual c USING (city_code, fiscal_year)
-JOIN workers w USING (city_code)
-WHERE o.fiscal_year = 2024 AND c.entity_category_code IN ('3', '4')
-  AND o."住民基本台帳登載人口" >= 100000 AND o."住民基本台帳登載人口" < 150000
-  AND (w.secondary + w.tertiary) / w.total >= 0.9
-  AND w.tertiary / w.total >= 0.65
+FROM soumu.similar_municipality.types_by_city_annual me
+JOIN soumu.similar_municipality.types_by_city_annual peer USING (fiscal_year, municipality_type)
+JOIN soumu.local_finance.overview_by_city_annual o
+  ON o.fiscal_year = peer.fiscal_year AND o.local_government_code = peer.local_government_code
+WHERE me.fiscal_year = 2024 AND me.city_code = '01100'
+ORDER BY o."経常収支比率"
 ```
 
-For April 2025 this method gives the published number of cities in all 16 groups.
-
-- Without the type, cities with wider powers and costs enter the group.
+- Join on the fiscal year too. A city changes type after a census or a change of status.
+- The ministry's own averages use only rows where `is_selected` is true.
+- These types are for finance and use the census population. The ministry's staff-number tables
+  use the resident register population, so a few cities fall in another group there.
 - Neighbours are a second comparison. They share a labour market but not a size.
 - Give the number of peers, their average and the rank, and name the group.
 
