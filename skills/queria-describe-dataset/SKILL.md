@@ -19,9 +19,11 @@ goes where, and how long it is**.
 
 | Where | What | Length |
 | --- | --- | --- |
-| Dataset `description` (`tabledoc.yml`) | What the data is, and its source | 1–2 sentences plus 1 on the source (about 100 Japanese characters) |
-| Table `description` (`<table>.tabledoc.yml`) | What one row represents, what is easy to get wrong | A 1-sentence summary (about 80 characters), a blank line, up to 3 caveat bullets |
-| Column `description` (`<table>.tabledoc.yml`) | Definition, unit, code system | About 50 characters |
+| Dataset `description` (`tabledoc.yml`) | What the data is, and its source | 1–2 sentences (about 100 Japanese characters), a blank line, then a paragraph on the source that starts with 「出典」 |
+| Schema `description` (`schemas` in `tabledoc.yml`) | What the schema holds | 1 sentence, when there are two or more schemas |
+| Table `description` (`<table>.tabledoc.yml`) | What is measured, by what unit, what one row represents, what is easy to get wrong | A summary of 1–2 sentences (about 80 characters), a blank line, up to 3 caveat bullets |
+| Column `title` (`<table>.tabledoc.yml`) | The name of the column | At most 20 characters, no parentheses |
+| Column `description` (`<table>.tabledoc.yml`) | Definition, unit, the codes and what they mean | About 50 characters, written as a definition with no period |
 | `README.md` | Source and license, table list, example SQL, caveats that span several tables | No limit |
 | A schema's `README.md` (listed in its `documents:`) | Notes on a schema and SQL that spans its tables | No limit |
 | The table's guide (`<table>.md`) | SQL examples and caveats for one table | No limit |
@@ -31,16 +33,67 @@ Table lists and search results show only the **first paragraph** of a table desc
 Write the summary so a reader can decide from it alone whether to use the table.
 
 ```yaml
-description: |-
-  建築着工統計調査の市区町村別・用途別の着工建築物の数・床面積・工事費予定額を、2011年から年次で持つテーブルです。
+title:
+  ja: 市区町村別・用途別の着工建築物
+  en: Building starts by municipality and use
+description:
+  ja: |-
+    建築着工統計調査の、市区町村別・用途別の着工建築物の数・床面積・工事費予定額です。1 行が 1 市区町村の 1 用途の 1 年です。
 
-  - 市区町村と政令指定都市の区の行があるので、area_level で絞らずに合計すると二重に数えます
-  - 工事費予定額は2019年までで、秘匿の値は NULL です
-  - 地域コードは各年の時点のもので、合併で消えたコードは soumu.code.municipalities にありません
+    - 市区町村と政令指定都市の区の行があるので、area_level で絞らずに合計すると二重に数えます
+    - 工事費予定額は2019年までで、秘匿の値は NULL です
+    - 地域コードは各年の時点のもので、合併で消えたコードは soumu.code.municipalities にありません
+  en: |-
+    Number, floor area and planned construction cost of building starts by municipality and use, from the Building Starts Survey. One row is one municipality, one use and one year.
+
+    - There are rows for municipalities and for the wards of designated cities. Filter by area_level before you add them up, or you count them twice
+    - Planned construction cost ends in 2019, and suppressed values are NULL
+    - Area codes are those of each year. Codes that mergers removed are not in soumu.code.municipalities
 ```
 
-Write descriptions and guides in plain です・ます Japanese for Japanese datasets.
-Use 「データセット」「テーブル」「列」「バージョン」.
+Write dataset, schema and table descriptions and the guides in plain です・ます Japanese,
+and column descriptions as definitions that end in a noun (「着工建築物の床面積の合計。単位は平方メートル」).
+Do not break a line inside a sentence. Use 「データセット」「テーブル」「列」「バージョン」.
+
+## Both languages, every level
+
+Every `title` and `description` has `ja` and `en`: the dataset, its schemas, its tables
+and its columns. A dataset that has only one language is not finished.
+
+1. Write first in the language of the source data (Japanese for data from Japan, English
+   for data published in English), to the lengths above
+2. Then translate. Same facts, same numbers, same items; add nothing, drop nothing
+3. In English, use the names the publisher uses for its surveys, tables and indicators.
+   Titles are noun phrases in sentence case with no period. US spelling, short direct
+   sentences, no marketing words
+4. For data published in a third language, add that language to `title` and put the
+   original official names in `keywords`. Descriptions stay in `ja` and `en`
+
+## How each description starts
+
+- Dataset: what the data is. Do not list schemas or tables; the dataset page lists them
+- Table: sentence 1 says what is measured and by what unit, sentence 2 says what one row
+  is (「1 行が 1 市区町村の 1 年です」). Do not write 「〜を持つテーブルです」
+- Tables made from one template: put the name of what the table covers (the city, the
+  year) in the summary, so search results do not show the same sentence for each
+- Estimates: the first caveat says the values are estimates and what they are estimated
+  from. The method and the accuracy checks go in the table's guide; end the description
+  with 「推計の手順と精度の検証は、このテーブルのガイドにあります。」
+- Columns: no description when the title says it all. For a column with a fixed set of
+  values, list the values and their meanings (this may pass 50 characters). A caveat
+  about adding values up goes in the table description, once, never in the column
+
+## Source and terms of use
+
+End the dataset description with a paragraph that starts with 「出典」. It does not count
+toward the length.
+
+- Up to three sources: name them. Four or more: 「出典は○○ほかです。」, with the full list in
+  `sources` and in the 「出典と利用条件」 of `README.md`
+- A credit or a "processed by" notice that the terms of use require goes in this
+  paragraph **in the exact words the terms give**. Never rephrase or shorten it, and never
+  move it to `README.md` or `licenses` alone: it would no longer show with the description
+- A notice that applies to one schema or table goes in that schema's or table's description
 
 ## Write it where it is true
 
@@ -72,6 +125,8 @@ suppression, coverage, the source's own inconsistencies.
 ## What stays out of descriptions
 
 - Validation numbers ("matches the national total", "0 mismatches") → dbt tests, or `CONTRIBUTING.md`
+- Numbers that change with every update (row counts, totals) → nowhere; the table page shows row and NULL counts
+- The method and accuracy checks of an estimate → the table's guide
 - Full license text → `licenses` and the 「出典と利用条件」 of `README.md`
 - Processing and build steps → `CONTRIBUTING.md` (not listed in `documents:`)
 - Runnable SQL → the 「使い方」 of `README.md`, or a guide
@@ -121,12 +176,19 @@ models/census/census_population_and_households_by_city_2020.md            # its 
 ```yaml
 # models/census/census_population_and_households_by_city_2020.tabledoc.yml
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 市区町村別人口
-description: |-
-  国勢調査の市区町村別の男女別人口です。1 行が 1 市区町村の 1 回の調査です。
+title:
+  ja: 市区町村別人口
+  en: Population by municipality
+description:
+  ja: |-
+    国勢調査の市区町村別の男女別人口です。1 行が 1 市区町村の 1 回の調査です。
+  en: |-
+    Population by sex and municipality from the Population Census. One row is one municipality in one census.
 columns:
   - name: area
-    title: 地域コード
+    title:
+      ja: 地域コード
+      en: Area code
     entity: {type: foreign, name: city}
 ```
 
@@ -191,7 +253,10 @@ See `references/splitting-a-dataset.md` for a worked before/after on a real data
 
 ## Before you stop
 
-- Is the first paragraph of each table description one sentence that tells a reader whether to use the table?
+- Do every `title` and `description` have both `ja` and `en`, down to the columns?
+- Does the first paragraph of each table description tell a reader whether to use the table and what one row is?
+- Is every notice the terms of use require in the 「出典」 paragraph, word for word?
+- Does any column title have parentheses, or any column lack a title?
 - Could this sentence be said about something smaller than where you put it?
 - Is the same thing written in two places?
 - Could the shape of a table or column prevent the mistake instead of a caveat?
