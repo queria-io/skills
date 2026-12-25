@@ -73,8 +73,12 @@ names its format in `$schema`.
 # tabledoc.yml
 $schema: https://tabledoc.queria.io/schemas/dataset/v1.json
 name: calendar
-title: Japanese calendar
-description: A date spine from 1955 to 2027 with holidays, weekdays and Japanese eras.
+title:
+  ja: 日本の暦
+  en: Japanese calendar
+description:
+  ja: 1955 年から 2027 年までの日付に、祝日・曜日・元号を付けたデータです。
+  en: A date spine from 1955 to 2027 with holidays, weekdays and Japanese eras.
 language: ja
 licenses: [CC-BY-4.0]
 contributors:
@@ -86,13 +90,23 @@ contributors:
 ```yaml
 # calendar/day.tabledoc.yml
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: Japanese calendar
-description: One row per day, with holidays, weekdays, Japanese eras and fiscal years.
+title:
+  ja: 日本の暦
+  en: Japanese calendar
+description:
+  ja: 日ごとの祝日・曜日・元号・年度です。1 行が 1 日です。
+  en: Holidays, weekdays, Japanese eras and fiscal years by day. One row is one day.
 primary_key: [date]
 columns:
   - name: date
-    title: Date
+    title:
+      ja: 日付
+      en: Date
 ```
+
+Write every `title` and `description` in both `ja` and `en`, down to the columns. `language`
+names the one shown when a reader's language has no value. `queria-describe-dataset` says
+what each should hold and how long it is.
 
 The file's name and place say which table it describes: `calendar/day.tabledoc.yml`
 describes `calendar.day`, and `calendar/day.md` beside it is the table's guide. With dbt, put
