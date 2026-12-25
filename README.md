@@ -87,7 +87,7 @@ If you want to publish data, the two publishing skills take you from `queria cre
 Either of these:
 
 - The [MCP connector](https://docs.queria.io/en/mcp) `https://mcp.queria.io/hub` (bundled in the plugin as `.mcp.json`). Needs a free Queria account; the free plan runs up to 50 queries a week. Counting around a point (trade areas, travel-time areas) needs the GIS connector `https://mcp.queria.io/gis`, which has the same tools plus the GIS tools
-- The [queria CLI](https://docs.queria.io/en) (PyPI: `queria`), for agents with a shell. With uv, `uvx queria` needs no install; otherwise `pip install queria` (Python 3.10+). No authentication required (anonymous access is [rate-limited](https://docs.queria.io/en/authentication))
+- The [queria CLI](https://docs.queria.io/en) (PyPI: `queria`), for agents with a shell. With uv, `uvx queria` needs no install; otherwise `pip install queria` (Python 3.11+). No authentication required (anonymous access is [rate-limited](https://docs.queria.io/en/authentication))
 
 In claude.ai's code execution, the CLI works when "Allow network egress" is on and the allowlist includes `pypi.org`, `files.pythonhosted.org`, `extensions.duckdb.org`, `queria.io` and `data.queria.io` (or all domains).
 

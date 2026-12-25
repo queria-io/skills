@@ -85,7 +85,7 @@ npx skills add queria-io/skills
 次のどちらか。
 
 - [MCP コネクタ](https://docs.queria.io/mcp) `https://mcp.queria.io/hub`（プラグインに `.mcp.json` として入っている）。Queria の無料アカウントが要る。無料プランの query は週 50 回まで。地点の周りの集計（商圏・到達圏）は GIS のコネクタ `https://mcp.queria.io/gis` で使える（同じツールに GIS のツールが加わる）
-- [queria CLI](https://docs.queria.io/)（PyPI: `queria`）。シェルを使えるエージェント向け。uv があれば `uvx queria` でインストール不要、なければ `pip install queria`（Python 3.10+）。認証は不要（匿名アクセスには[レートリミット](https://docs.queria.io/connection/authentication)がある）
+- [queria CLI](https://docs.queria.io/)（PyPI: `queria`）。シェルを使えるエージェント向け。uv があれば `uvx queria` でインストール不要、なければ `pip install queria`（Python 3.11+）。認証は不要（匿名アクセスには[レートリミット](https://docs.queria.io/connection/authentication)がある）
 
 claude.ai のコード実行でも、「外部ネットワークへの通信を許可」をオンにして、許可リストに `pypi.org`・`files.pythonhosted.org`・`extensions.duckdb.org`・`queria.io`・`data.queria.io` を入れれば（またはすべてのドメイン）CLI が使える。
 
