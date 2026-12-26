@@ -90,6 +90,7 @@ the first SQL. For a plain lookup outside them, skip this.
 | counting or adding up places or companies, joining codes, dates | [foundation.md](references/knowledge/foundation.md) |
 | company results, securities, screening, backtests | [securities.md](references/knowledge/securities.md) |
 | shops and facilities: how many, per person, which region has more, competitors, trade areas | [area-marketing.md](references/knowledge/area-marketing.md) |
+| flood, landslide and other hazard zones, elevation, land prices, choosing land | [hazards-land.md](references/knowledge/hazards-land.md) |
 | budgets, projects, municipal finance, comparing municipalities | [public-policy.md](references/knowledge/public-policy.md) |
 
 ## Exploration workflow
