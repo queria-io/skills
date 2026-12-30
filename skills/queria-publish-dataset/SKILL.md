@@ -1,14 +1,15 @@
 ---
 name: queria-publish-dataset
-description: Publish a dataset of your own to Queria (data.queria.io) — register it, describe it in tabledoc.yml and one .tabledoc.yml file per table, build it with any tool you like, write the description into the version with tabledoc, commit and push. Covers what tabledoc refuses and why, licence ids, and the two settings that silently produce a broken dataset. Use when you have data of your own (自分のデータ) and want it in Queria's catalog, or when tabledoc validate / load, fdl commit or fdl push is failing. Not for querying data that is already published (that is the queria skill), and it does not decide what your descriptions should say (queria-describe-dataset does).
+description: Publish a dataset of your own to Queria (data.queria.io) with FDL 2.0 — register it, describe it in datapackage.json and *.fdl.yml / *.fdl.md files, import CSV/JSON/Parquet or build with DuckLake/dbt, check with fdl check, and publish with fdl publish. Covers QUERIA_FDL setup, license registry rules, primary keys, assets, and common publish errors. Use when you have data of your own (自分のデータ) and want it in Queria's catalog, or when fdl check, fdl commit, or fdl publish is failing. Not for querying data that is already published (that is the queria skill), and it does not decide what your descriptions should say (queria-describe-dataset does).
 ---
 
 # Publishing a dataset on Queria
 
-Queria hosts datasets in the FDL format (https://fdl.queria.io): a DuckLake catalog frozen
-into one version per update. Publishing means two things: producing the data, and declaring
-what it is. **How you produce the data is up to you** — dbt, a Python
-script, or writing Parquet directly. This skill covers the declaring and the pushing.
+Queria hosts datasets in the FDL 2.0 format (https://fdl.queria.io): Parquet data files paired
+with Data Package 2.0 manifests and Apache Iceberg v3 metadata, published as immutable versions.
+Publishing means two things: producing the data, and declaring what it is. **How you produce
+the data is up to you** — CSV/JSON/Parquet files imported directly with `fdl table add`, dbt,
+a Python script, or a DuckLake catalog. This skill covers declaring and publishing.
 
 There is no "official dataset" tier. The datasets already in the catalog belong to one
 account and sit alongside yours on equal terms.
@@ -18,116 +19,196 @@ gets the dataset into the catalog and keeps it there.
 
 ## Before you start
 
-- A shell with the queria CLI (PyPI: `queria`), fdl (PyPI: `fdl-cli`) and tabledoc (PyPI:
-  `tabledoc`). With uv no install is needed: `uvx queria`, `uvx --from fdl-cli fdl`, `uvx tabledoc`. The MCP connector cannot create or push datasets; in a chat without a shell, explain the
-  steps below and leave running them to the user.
-- `uvx queria login` — publishing needs an account; reading does not. fdl uses the same token.
-- A build that produces data. Anything that writes into the attached catalog works.
+- A shell with the queria CLI (`uvx queria`, PyPI: `queria`) and the FDL 2.0 CLI (`fdl`,
+  PyPI: `fdl-cli`). The MCP connector cannot create or publish datasets; in a chat without a
+  shell, explain the steps below and leave running them to the user.
+- **Setting `QUERIA_FDL` is required when using `uvx queria fdl`.** Even if FDL 2.0 is on
+  `PATH`, `uvx queria fdl` finds the FDL v1 bundled with `queria` first and fails. Install
+  FDL 2.0 and point `QUERIA_FDL` at it (or download a `cli-v` release `2.0.0-rc.1` or later
+  from https://github.com/queria-io/fdl/releases and point `QUERIA_FDL` to that binary):
+
+```bash
+uv tool install --prerelease allow fdl-cli
+export QUERIA_FDL="$(uv tool dir --bin)/fdl"
+uvx queria fdl --version
+```
+
+- `uvx queria login` — publishing needs an account; reading does not. `queria fdl` passes
+  your Queria token automatically.
 
 ## The loop
 
+From a CSV, JSON, or Parquet file:
+
 ```bash
 uvx queria dataset create my-dataset  # register it (private unless you pass --public)
-# write tabledoc.yml and a <table>.tabledoc.yml per table
-uvx --from fdl-cli fdl clone https://data.queria.io/datasets/<handle>/my-dataset/ .fdl/work.sqlite
-# run the build, writing into the working catalog (attach it with the statement clone prints)
-uvx tabledoc load --ducklake .fdl/work.sqlite --out build/assets   # check, then write the description
-uvx --from fdl-cli fdl commit .fdl/work.sqlite --assets build/assets -m "Build" --author <name>
-uvx --from fdl-cli fdl push .fdl/work.sqlite
+mkdir my-dataset && cd my-dataset
+uvx queria fdl init
+uvx queria fdl table add ../sales.csv
+uvx queria fdl host add s3://datasets/<handle>/my-dataset/ \
+  --url https://data.queria.io/datasets/<handle>/my-dataset/
+# add title, language, licenses, etc. to datapackage.json, and optional *.fdl.yml / *.fdl.md
+uvx queria fdl check
+uvx queria fdl publish -m "First version"
 ```
 
-`clone` copies the published version into a working catalog; `tabledoc load` checks the
-description against the working catalog, writes it into the tables of the `_tabledoc` schema,
-declares the primary keys and asset columns to fdl, and puts README.md, the guides and the
-documents into `build/assets/` (keep that folder outside `.fdl/`); `commit` freezes the
-catalog and those files into a new version; `push` uploads it and Queria checks and
-publishes it. A push is refused when someone else pushed after your clone: clone again and
-rebuild.
+`fdl init` creates `datapackage.json`, `README.md`, and `.gitignore` (keep this directory in
+Git, and never change the permanent `id` in `datapackage.json`); `fdl table add` imports a
+file as `<schema>.<table>` (default schema `main`, override with `--name <schema>.<table>`);
+`fdl host add` configures the publish target; `fdl check` validates descriptions and table
+references; `fdl publish` commits uncommitted changes, uploads data files, Iceberg v3
+metadata, and the commit manifest, assigns the next SemVer version, and publishes it.
 
-Do not ask the user which build tool to standardise on. Use what the repository already
-has; if there is nothing, the smallest thing that writes a table is enough.
+To inspect the diff before publishing, run `commit`, `diff`, and `publish` separately:
+
+```bash
+id=$(uvx queria fdl commit -m "Update")
+uvx queria fdl diff latest "$id"
+uvx queria fdl publish "$id"
+```
+
+### Building with DuckLake or dbt
+
+For multi-table transforms or incremental builds, point `datapackage.json` at a DuckLake
+catalog and fetch the latest published catalog before building (skip `ducklake fetch` on the
+first build):
+
+```json
+{
+  "fdl:ducklake": { "catalog": "metadata.db", "path": "tables/" }
+}
+```
+
+```bash
+uvx queria fdl ducklake fetch
+```
+
+```sql
+ATTACH 'ducklake:metadata.db' AS lake (DATA_PATH 'tables/', OVERRIDE_DATA_PATH true, DATA_INLINING_ROW_LIMIT 0);
+CREATE OR REPLACE TABLE lake.main.towns AS SELECT * FROM 'towns.csv';
+```
+
+Do not ask the user which build tool to standardize on. Use what the repository already has;
+if there is nothing, `fdl table add` or the smallest script that writes a table is enough.
 
 We recommend, but do not require, building in three steps: raw (the data as fetched, the
-only step that reads the fetched files), stg (one raw table typed, renamed and normalized) and
-mart (joins, reshaping and the grain; the tables you declare live here). Keep fetch scripts
-to fetching and converting file formats, and do the content transformations in stg and mart.
-See https://docs.queria.io/en/publish/conventions#transformation-steps.
+only step that reads the fetched files), stg (one raw table typed, renamed, and normalized),
+and mart (joins, reshaping, and the grain; the tables you declare live here). Keep fetch
+scripts to fetching and converting file formats, and do content transformations in stg and
+mart. See https://docs.queria.io/en/publish/conventions#transformation-steps.
 
 Write the tables people query as tables, not views (in dbt, `+materialized: table` for the
 models you declare). A view is computed from its sources every time it is read, and
-`fdl push` computes each view in full to profile it, so views make queries and pushes slow.
-Views are fine for intermediate steps you do not declare.
+`fdl commit` computes each view in full to profile it, so views make queries and commits
+slow. Views are fine for intermediate steps you do not declare.
+
+### Publishing from CI
+
+Set `QUERIA_TOKEN` (from https://queria.io/en/settings/keys with "Allow modifying datasets
+and reports" enabled, or via GitHub Actions OIDC registration) and run `uvx queria fdl` with
+`QUERIA_FDL` set. To run `fdl` directly without the `queria` CLI:
+
+```bash
+export AWS_ENDPOINT_URL=https://data.queria.io
+export AWS_ACCESS_KEY_ID=queria
+export AWS_SECRET_ACCESS_KEY=queria
+export AWS_SESSION_TOKEN="$QUERIA_TOKEN"
+export AWS_REGION=auto
+fdl publish -m "Scheduled update"
+```
 
 ## The description
 
-The description is written in the tabledoc format (https://tabledoc.queria.io). Each file
-names its format in `$schema`.
+Descriptions are written in the FDL 2.0 format. Adding `$schema` enables JSON Schema
+validation and editor completion.
 
 | File | Content |
 | --- | --- |
-| `tabledoc.yml` (repository root) | the dataset as a whole |
-| `<schema>/<table>.tabledoc.yml` | the table and its columns |
-| `<schema>/<table>.md` (optional) | the table's guide |
+| `datapackage.json` (repository root) | Dataset settings, descriptions, and publish host |
+| `README.md` (repository root) | Dataset overview document |
+| `*.fdl.yml` / `*.fdl.md` (with `schema:`) | Schema description and guide |
+| `*.fdl.yml` / `*.fdl.md` (with `table:`) | Table and column descriptions and guide |
 
-```yaml
-# tabledoc.yml
-$schema: https://tabledoc.queria.io/schemas/dataset/v1.json
-name: calendar
-title:
-  ja: 日本の暦
-  en: Japanese calendar
-description:
-  ja: 1955 年から 2027 年までの日付に、祝日・曜日・元号を付けたデータです。
-  en: A date spine from 1955 to 2027 with holidays, weekdays and Japanese eras.
-language: ja
-licenses: [CC-BY-4.0]
-contributors:
-  - id: cao
-    title: Cabinet Office
-    roles: [rightsHolder]
+Example `datapackage.json` (keep the `id`, `resources`, and `fdl:publish` written by `fdl`):
+
+```json
+{
+  "$schema": "https://fdl.queria.io/schemas/v2/dataset.json",
+  "id": "019a3c4e-0000-7000-8000-000000000001",
+  "name": "calendar",
+  "title": { "ja": "日本の暦", "en": "Japanese calendar" },
+  "description": {
+    "ja": "1955 年から 2027 年までの日付に、祝日・曜日・元号を付けたデータです。",
+    "en": "A date spine from 1955 to 2027 with holidays, weekdays, and Japanese eras."
+  },
+  "language": "ja",
+  "keywords": ["暦", "祝日", "calendar"],
+  "licenses": ["CC-BY-4.0"],
+  "contributors": [
+    { "id": "cao", "title": "Cabinet Office", "roles": ["rightsHolder"] }
+  ]
+}
 ```
 
-```yaml
-# calendar/day.tabledoc.yml
-$schema: https://tabledoc.queria.io/schemas/table/v1.json
+Example table description file (such as `docs/calendar_day.fdl.md`; start directly with `---`):
+
+```markdown
+---
+$schema: https://fdl.queria.io/schemas/v2/table.json
+table: calendar.day
 title:
   ja: 日本の暦
   en: Japanese calendar
 description:
   ja: 日ごとの祝日・曜日・元号・年度です。1 行が 1 日です。
-  en: Holidays, weekdays, Japanese eras and fiscal years by day. One row is one day.
+  en: Holidays, weekdays, Japanese eras, and fiscal years by day. One row is one day.
 primary_key: [date]
 columns:
   - name: date
     title:
       ja: 日付
       en: Date
+---
+祝日は内閣府の「国民の祝日」に従います。
 ```
 
 Write every `title` and `description` in both `ja` and `en`, down to the columns. `language`
-names the one shown when a reader's language has no value. `queria-describe-dataset` says
-what each should hold and how long it is.
+names the default language. Queria requires `title` and `language` in `datapackage.json`.
+`queria-describe-dataset` says what each field should hold and how long it should be.
 
-The file's name and place say which table it describes: `calendar/day.tabledoc.yml`
-describes `calendar.day`, and `calendar/day.md` beside it is the table's guide. With dbt, put
-`<model>.tabledoc.yml` and `<model>.md` next to the model's `.sql` (the model's `schema` and
-`alias` name the table) and list `*.tabledoc.yml` in `.dbtignore`. Keep dbt's yml to what
-the build needs, such as tests: the same key in dbt's yml and the table file is an error.
+You can place `*.fdl.yml` and `*.fdl.md` anywhere in the dataset directory. `table:
+<schema>.<table>` (or `schema: <schema>`) identifies what each file describes. The Markdown
+body below the frontmatter in `*.fdl.md` is the guide; translate a guide by placing a
+body-only file beside it with the BCP 47 tag before `.md` (such as `README.en.md` or
+`docs/calendar_day.fdl.en.md`).
 
-The root `README.md` is the dataset's overview. Other documents are listed by path under
-`documents:` of the dataset, a schema or a table. `listed: false` keeps a table out of lists
-and search.
+With dbt, add `"fdl:dbt": { "manifest": "target/manifest.json" }` to `datapackage.json` and
+list `*.fdl.yml` in `.dbtignore` when placing description files under dbt model paths. Keep
+dbt's yml to what the build needs, such as tests: writing the same property in both dbt's
+yml and an FDL description file causes an error.
 
-**Never write column types.** Types, column order and nullability are read from the data,
-so they cannot drift from it. Writing them is rejected.
+The root `README.md` is the dataset's overview. List additional documents by relative path
+under `documents` of the dataset, a schema, or a table. Set `hidden: true` on a table (or
+`"fdl:undescribed": "hidden"` in `datapackage.json`) to keep a table out of listings.
 
-**Declare `primary_key`** with the list of columns that identifies one row.
-`tabledoc load` rejects a key column that is not in the working catalog. Check that the values
-are unique and never NULL with your build's tests (in dbt, `unique` and `not_null`); a failure
-there means either the data has duplicates or the declared grain is wrong.
+**Never write column types in `*.fdl.yml` / `*.fdl.md`.** Types, column order, and
+nullability are read from the data, so they cannot drift from it.
 
-`tabledoc dump --ducklake .fdl/work.sqlite` writes the description a cloned
-version holds back into these files, so changes made on Queria come back into the code.
+**Declare `primary_key`** with the list of columns that identifies one row. `fdl check`
+verifies that the columns exist, and `fdl commit` / `fdl publish` checks uniqueness and
+non-NULL values against the actual data.
+
+**Licenses**: Writing an ID string alone fills in title, URL, and terms (`commercial_use`,
+etc.) only for the **29 entries** in FDL's license registry
+(https://github.com/queria-io/fdl/blob/v2/crates/fdl/schemas/licenses.json — includes
+selected SPDX identifiers such as `CC-BY-4.0` and Japanese terms of use such as
+`JP-PDL-1.0`). For any license outside those 29 entries — **including SPDX identifiers such
+as `MIT`** — write an object with `id`, `title`, `url`, and `commercial_use` (plus
+`share_alike` / `attribution_required`), otherwise Queria refuses to publish.
+
+**Row-referenced assets**: Place files in `data/assets/<sha256>.<ext>` and mark the hash
+column with `asset: true`. `fdl commit` verifies each file's SHA-256 hash and includes only
+files referenced by table rows.
 
 ## What to infer, and what to ask
 
@@ -136,30 +217,28 @@ Keep going rather than stopping on thin input, except where a wrong guess is exp
 | Field | What to do |
 | --- | --- |
 | `name` | Infer from the directory name, lowercase it, and echo it for confirmation |
-| `language` | The language the *declarations* are written in, not the data. Default `ja` |
+| `language` | The default language of the dataset. Default `ja` |
 | `title` / `description` | Draft from what the data actually contains, then show it |
-| `licenses` | **Always ask.** Never guess — Queria refuses an id outside its registry on push |
+| `licenses` | **Always ask.** Never guess — Queria refuses any license without `commercial_use` (either from the 29-entry registry or an explicit object) |
 | visibility | Private unless the user explicitly says public. Do not offer to flip it |
 
 ## Errors
 
-`tabledoc validate` and `tabledoc load` print `level: where: message [code]`. Read the code, not the prose.
-
 | What you see | Cause | Fix |
 | --- | --- | --- |
-| `schema-violation` | A key the format does not define, often a typo | Fix the key; the message names where |
-| `table-missing`, `column-missing` | A described table or column is not in the working catalog | Fix the name, or build the table |
-| `primary-key` | A `primary_key` column is not in the table | Fix the key or the build |
-| `asset-type` | A column with `asset: true` is not `varchar` | Store the file's sha256 as text |
-| `link-broken`, `file-missing` | A guide links to, or `documents:` lists, a file that is not there | Fix the path |
-| Queria refuses the push, naming `_queria` or an older `_tabledoc` | The version was loaded with an old tabledoc or `--schema _queria` | Upgrade tabledoc, run `tabledoc load` without `--schema`, commit and push again |
-| Queria refuses the push (licence, attribution, unknown key) | Queria checks the description on push | Fix what the message names, `tabledoc load` and commit again |
-| `fdl commit` refuses inlined rows | DuckLake inlined rows into the catalog | Set `DATA_INLINING_ROW_LIMIT` to 0, as clone's `ATTACH` does |
-| `fdl push` is refused | Someone pushed after your clone | `fdl clone` again and rebuild |
+| `uvx queria fdl` runs FDL v1 or rejects FDL 2.0 subcommands | `QUERIA_FDL` is not set, so `uvx queria` picked its bundled FDL v1 | Set `export QUERIA_FDL="$(uv tool dir --bin)/fdl"` (or the binary path) and verify `uvx queria fdl --version` prints `2.0` |
+| `expected YAML front matter` in `*.fdl.md` | Comments or blank lines appear before `---` | Start the file on line 1 with `---` |
+| Invalid JSON in `datapackage.json` | Comments (`//`) or trailing commas in JSON | Remove comments and trailing commas |
+| Schema validation error in `fdl check` | Unknown key, unqualified table name (missing `<schema>.`), or invalid type | Fix the file and property named in the error; always use `<schema>.<table>` |
+| Primary key duplicate or NULL error in `fdl commit` | Duplicate rows or NULLs in `primary_key` columns | Fix the data or the declared `primary_key` |
+| Asset missing or hash mismatch in `fdl commit` | `asset: true` column names a hash absent from `data/assets/` and the host, or the file hash differs | Place the matching file at `data/assets/<sha256>.<ext>` |
+| Queria refuses publish (`title`, `language`, `commercial_use`, unknown `entity`) | Queria checks required metadata, license terms, and entity vocabulary on publish | Fix what the error names (`title`/`language`, license object with `commercial_use`, or valid `entity`), then run `queria fdl publish` again |
+| `fdl commit` / `fdl publish` refuses inlined rows | DuckLake inlined rows into the catalog | Set `DATA_INLINING_ROW_LIMIT 0` when attaching DuckLake |
+| `fdl publish` refuses `--data-only` / `--meta-only` commit | Another version was published after the commit was created | Re-run from the latest version on the host |
 
 ## Verify as a reader
 
-A push that succeeded is not the same as a dataset someone can use. Read it back through
+A publish that succeeded is not the same as a dataset someone can use. Read it back through
 the public path before reporting done:
 
 ```bash
@@ -170,7 +249,7 @@ uvx queria sql "SELECT * FROM my-dataset.main.some_table LIMIT 5"
 
 ## Constraints
 
-- Do not write the `_tabledoc` tables by hand. `tabledoc load` makes them from tabledoc.yml and the table files.
+- Never change or remove the permanent `id` in `datapackage.json` after initialization.
 - Do not make a dataset public without being asked to.
 - `queria dataset delete` is immediate. Confirm the name with the user before running it.
 
