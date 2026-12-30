@@ -41,12 +41,12 @@ uvx queria fdl --version
 From a CSV, JSON, or Parquet file:
 
 ```bash
-uvx queria dataset create my-dataset  # register it (private unless you pass --public)
-mkdir my-dataset && cd my-dataset
+uvx queria dataset create my_dataset  # register it (private unless you pass --public)
+mkdir my_dataset && cd my_dataset
 uvx queria fdl init
 uvx queria fdl table add ../sales.csv
-uvx queria fdl host add s3://datasets/<handle>/my-dataset/ \
-  --url https://data.queria.io/datasets/<handle>/my-dataset/
+uvx queria fdl host add s3://datasets/<handle>/my_dataset/ \
+  --url https://data.queria.io/datasets/<handle>/my_dataset/
 # add title, language, licenses, etc. to datapackage.json, and optional *.fdl.yml / *.fdl.md
 uvx queria fdl check
 uvx queria fdl publish -m "First version"
@@ -242,9 +242,9 @@ A publish that succeeded is not the same as a dataset someone can use. Read it b
 the public path before reporting done:
 
 ```bash
-uvx queria info my-dataset
-uvx queria schema my-dataset
-uvx queria sql "SELECT * FROM my-dataset.main.some_table LIMIT 5"
+uvx queria info my_dataset
+uvx queria schema my_dataset
+uvx queria sql "SELECT * FROM my_dataset.main.some_table LIMIT 5"
 ```
 
 ## Constraints
