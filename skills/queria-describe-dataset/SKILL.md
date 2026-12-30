@@ -1,16 +1,16 @@
 ---
 name: queria-describe-dataset
-description: Write short dataset, table and column descriptions for a Queria dataset and put the details in README.md and each table's guide — decide what goes where and how long each is, fix pitfalls in the data's shape before describing them, write keywords, and name columns after schema.org or, for Japanese public data, the government vocabulary (GIF). Use when writing or fixing tabledoc.yml or a table's .tabledoc.yml file, keywords, the dataset's README.md (説明・ドキュメント・メタデータの書き方), when naming columns or their Japanese titles (列名・英語名), or when descriptions have grown too long to read. Not for getting a dataset built or published (queria-publish-dataset), and not for exploring data that is already published (queria).
+description: Write short dataset, schema, table, and column descriptions for a Queria dataset in FDL 2.0 (datapackage.json, *.fdl.yml, *.fdl.md) and put details in README.md and guides — decide what goes where and how long each is, fix pitfalls in the data's shape before describing them, write keywords, and name columns after schema.org or, for Japanese public data, the government vocabulary (GIF). Use when writing or fixing datapackage.json or *.fdl.yml / *.fdl.md files, keywords, the dataset's README.md (説明・ドキュメント・メタデータの書き方), when naming columns or their Japanese titles (列名・英語名), or when descriptions have grown too long to read. Not for getting a dataset built or published (queria-publish-dataset), and not for exploring data that is already published (queria).
 ---
 
 # Describing a Queria dataset
 
 A Queria dataset has these places to write down what you know: the `description` of the
-dataset (in `tabledoc.yml`), of each table and of each column (in the table's
-`<table>.tabledoc.yml`), the table's guide (`<table>.md` beside it), the root `README.md`
-(the dataset's overview) and other documents listed under `documents:`.
-Descriptions appear as-is in lists and search results, so they stay short. Everything else
-goes in the guides and documents.
+dataset (in `datapackage.json`), of each schema (in a `*.fdl.yml` / `*.fdl.md` file with
+`schema:`), of each table and of each column (in a `*.fdl.yml` / `*.fdl.md` file with
+`table:`), the guides (the Markdown body of `*.fdl.md`), the root `README.md` (the dataset's
+overview), and other documents listed under `documents`. Descriptions appear as-is in lists
+and search results, so they stay short. Everything else goes in the guides and documents.
 
 Where `queria-publish-dataset` gets the dataset into the catalog, this skill decides **what
 goes where, and how long it is**.
@@ -19,20 +19,22 @@ goes where, and how long it is**.
 
 | Where | What | Length |
 | --- | --- | --- |
-| Dataset `description` (`tabledoc.yml`) | What the data is, and its source | 1–2 sentences (about 100 Japanese characters), a blank line, then a paragraph on the source that starts with 「出典」 |
-| Schema `description` (`schemas` in `tabledoc.yml`) | What the schema holds | 1 sentence, when there are two or more schemas |
-| Table `description` (`<table>.tabledoc.yml`) | What is measured, by what unit, what one row represents, what is easy to get wrong | A summary of 1–2 sentences (about 80 characters), a blank line, up to 3 caveat bullets |
-| Column `title` (`<table>.tabledoc.yml`) | The name of the column | At most 20 characters, no parentheses |
-| Column `description` (`<table>.tabledoc.yml`) | Definition, unit, the codes and what they mean | About 50 characters, written as a definition with no period |
+| Dataset `description` (`datapackage.json`) | What the data is, and its source | 1–2 sentences (about 100 Japanese characters), a blank line, then a paragraph on the source that starts with 「出典」 |
+| Schema `description` (`*.fdl.yml` / `*.fdl.md` with `schema:`) | What the schema holds | 1 sentence, when there are two or more schemas |
+| Table `description` (`*.fdl.yml` / `*.fdl.md` with `table:`) | What is measured, by what unit, what one row represents, what is easy to get wrong | A summary of 1–2 sentences (about 80 characters), a blank line, up to 3 caveat bullets |
+| Column `title` (table `*.fdl.yml` / `*.fdl.md`) | The name of the column | At most 20 characters, no parentheses |
+| Column `description` (table `*.fdl.yml` / `*.fdl.md`) | Definition, unit, the codes and what they mean | About 50 characters, written as a definition with no period |
 | `README.md` | Source and license, table list, example SQL, caveats that span several tables | No limit |
-| A schema's `README.md` (listed in its `documents:`) | Notes on a schema and SQL that spans its tables | No limit |
-| The table's guide (`<table>.md`) | SQL examples and caveats for one table | No limit |
-| Files listed in the dataset's `documents:` | Guides that span schemas | No limit |
+| Schema guide (body of `*.fdl.md` with `schema:`) | Notes on a schema and SQL that spans its tables | No limit |
+| Table guide (body of `*.fdl.md` with `table:`) | SQL examples and caveats for one table | No limit |
+| Files listed in `documents` | Guides that span schemas | No limit |
 
 Table lists and search results show only the **first paragraph** of a table description.
 Write the summary so a reader can decide from it alone whether to use the table.
 
 ```yaml
+$schema: https://fdl.queria.io/schemas/v2/table.json
+table: building_starts.construction_starts_by_use_and_city_annual
 title:
   ja: 市区町村別・用途別の着工建築物
   en: Building starts by municipality and use
@@ -44,26 +46,26 @@ description:
     - 工事費予定額は2019年までで、秘匿の値は NULL です
     - 地域コードは各年の時点のもので、合併で消えたコードは soumu.code.municipalities にありません
   en: |-
-    Number, floor area and planned construction cost of building starts by municipality and use, from the Building Starts Survey. One row is one municipality, one use and one year.
+    Number, floor area, and planned construction cost of building starts by municipality and use, from the Building Starts Survey. One row is one municipality, one use, and one year.
 
     - There are rows for municipalities and for the wards of designated cities. Filter by area_level before you add them up, or you count them twice
     - Planned construction cost ends in 2019, and suppressed values are NULL
     - Area codes are those of each year. Codes that mergers removed are not in soumu.code.municipalities
 ```
 
-Write dataset, schema and table descriptions and the guides in plain です・ます Japanese,
+Write dataset, schema, and table descriptions and the guides in plain です・ます Japanese,
 and column descriptions as definitions that end in a noun (「着工建築物の床面積の合計。単位は平方メートル」).
 Do not break a line inside a sentence. Use 「データセット」「テーブル」「列」「バージョン」.
 
 ## Both languages, every level
 
-Every `title` and `description` has `ja` and `en`: the dataset, its schemas, its tables
+Every `title` and `description` has `ja` and `en`: the dataset, its schemas, its tables,
 and its columns. A dataset that has only one language is not finished.
 
 1. Write first in the language of the source data (Japanese for data from Japan, English
    for data published in English), to the lengths above
 2. Then translate. Same facts, same numbers, same items; add nothing, drop nothing
-3. In English, use the names the publisher uses for its surveys, tables and indicators.
+3. In English, use the names the publisher uses for its surveys, tables, and indicators.
    Titles are noun phrases in sentence case with no period. US spelling, short direct
    sentences, no marketing words
 4. For data published in a third language, add that language to `title` and put the
@@ -102,8 +104,8 @@ Pick the smallest thing the sentence is true of.
 | The sentence is true of | Where it goes |
 | --- | --- |
 | One column | that column's `description` |
-| One table | that table's `description` (or its guide, if it does not fit in 3 bullets) |
-| More than one table | the 「注意」 of `README.md` (or the schema's `README.md` within one schema) |
+| One table | that table's `description` (or its guide in `*.fdl.md`, if it does not fit in 3 bullets) |
+| More than one table | the 「注意」 of `README.md` (or the schema's `*.fdl.md` within one schema) |
 | What people call this dataset | `keywords` |
 | Something you can run as SQL | the 「使い方」 of `README.md`, or the guide of that table or schema |
 
@@ -128,7 +130,7 @@ suppression, coverage, the source's own inconsistencies.
 - Numbers that change with every update (row counts, totals) → nowhere; the table page shows row and NULL counts
 - The method and accuracy checks of an estimate → the table's guide
 - Full license text → `licenses` and the 「出典と利用条件」 of `README.md`
-- Processing and build steps → `CONTRIBUTING.md` (not listed in `documents:`)
+- Processing and build steps → `CONTRIBUTING.md` (not listed in `documents`)
 - Runnable SQL → the 「使い方」 of `README.md`, or a guide
 
 ## README.md layout
@@ -138,44 +140,43 @@ repository's front page. Use this order:
 
 1. `# <dataset title>` and 1–2 sentences on what the data is
 2. `## 出典と利用条件` — links to the sources and the terms of use
-3. `## テーブル` — table name, contents and row count. Link each table to its guide
+3. `## テーブル` — table name, contents, and row count. Link each table to its guide
 4. `## 使い方` — SQL that runs as-is against the published dataset
 5. `## 注意` — caveats that span several tables
 
-Write the columns, grain and caveats of each table in the table's guide.
+Write the columns, grain, and caveats of each table in the table's guide.
 
 ## Where the files go
 
-A table's file is named after its table: `census/population_and_households_by_city_2020.tabledoc.yml`
-describes `census.population_and_households_by_city_2020`, and `population_and_households_by_city_2020.md` beside it is its guide.
-With dbt, put them next to the model's `.sql` as `<model>.tabledoc.yml` and `<model>.md`; the
-model's `schema` and `alias` name the table. Other documents sit wherever you like and are
-listed under `documents:` of the dataset, a schema or a table. A document named `README.md`
-describes what it is listed under.
+Place schema and table description files anywhere in the dataset directory as `*.fdl.yml`
+or `*.fdl.md`. Which target a file describes is determined by `schema: <schema>` or
+`table: <schema>.<table>` inside the file. With dbt, you can also place them next to the
+model's `.sql` and add `*.fdl.yml` to `.dbtignore`.
 
-```yaml
-# tabledoc.yml
-schemas:
-  - name: census
-    title: 国勢調査
-    documents: [docs/census/README.md]   # shown on the schema page
-documents: [docs/catalog.md]             # shown on the 「ドキュメント」 tab, in this order
-```
+In `*.fdl.md`, start the file directly with YAML frontmatter (`---`) — no leading comments
+or blank lines — and write the guide in the Markdown body below it. To translate a guide,
+place a body-only file beside it with the BCP 47 tag before `.md` (such as `README.en.md`
+or `census_population.fdl.en.md`). Other documents sit wherever you like and are listed
+under `documents` of `datapackage.json`, a schema, or a table.
 
 ```text
-README.md                                          # the dataset's overview
-tabledoc.yml
+README.md                                                    # the dataset's overview
+README.en.md                                                 # English translation of overview
+datapackage.json                                             # dataset metadata, licenses, documents
+.dbtignore                                                   # list *.fdl.yml under dbt model paths
 docs/
-  catalog.md                                       # a guide that spans schemas
-  census/README.md                                 # the census schema
+  catalog.md                                                 # guide spanning schemas (listed in documents)
+  census.fdl.md                                              # schema: census description and guide
 models/census/census_population_and_households_by_city_2020.sql
-models/census/census_population_and_households_by_city_2020.tabledoc.yml  # census.population_and_households_by_city_2020: description
-models/census/census_population_and_households_by_city_2020.md            # its guide
+models/census/census_population_and_households_by_city_2020.fdl.md  # description and guide
 ```
 
-```yaml
-# models/census/census_population_and_households_by_city_2020.tabledoc.yml
-$schema: https://tabledoc.queria.io/schemas/table/v1.json
+Example table file (`models/census/census_population_and_households_by_city_2020.fdl.md`):
+
+```markdown
+---
+$schema: https://fdl.queria.io/schemas/v2/table.json
+table: census.population_and_households_by_city_2020
 title:
   ja: 市区町村別人口
   en: Population by municipality
@@ -189,11 +190,14 @@ columns:
     title:
       ja: 地域コード
       en: Area code
-    entity: {type: foreign, name: city}
+    entity: jp.city
+---
+Use `area` to join with municipal boundary tables.
 ```
 
-Relative links between these files work on GitHub and on Queria alike. Build and
-maintenance steps go in `CONTRIBUTING.md`, which is not listed in `documents:`.
+Relative links between Markdown files and images inside the dataset directory are distributed
+together. Build and maintenance steps go in `CONTRIBUTING.md`, which is not listed in
+`documents`.
 
 ## Naming columns
 
@@ -206,12 +210,13 @@ Column names follow a vocabulary chosen by the kind of data:
 - `title` → the GIF Japanese name either way, the IMI term when GIF has none, the source's own
   heading when neither does
 
-`queria-io/vocabulary` holds the vocabularies that tie names together. Fetch them from
-`https://raw.githubusercontent.com/queria-io/vocabulary/main/data_elements.csv` and
-`.../entities.csv`. Each row of `data_elements.csv` is one data element (what a column
-represents): `name` (the name for Japanese public data), `title`, `schema_org`, `gif_term`,
-`imi_term`, the `entity` it identifies, and `aliases` (other names in use for it).
-`entities.csv` lists the names allowed in `entity: { type: ..., name: ... }`.
+`queria-io/vocabulary` holds the vocabularies that tie names together. Fetch
+`https://raw.githubusercontent.com/queria-io/vocabulary/main/data_elements.csv` and check
+`entities/` in https://github.com/queria-io/vocabulary for allowed `entity` identifiers
+(such as `jp.city`, `jp.prefecture`, `jp.legal_entity`, `country`, or custom account
+identifiers `<account>.<name>`). Each row of `data_elements.csv` is one data element (what
+a column represents): `name` (the name for Japanese public data), `title`, `schema_org`,
+`gif_term`, `imi_term`, the `entity` it identifies, and `aliases` (other names in use for it).
 
 1. The element is in `data_elements.csv` → use `name` for Japanese public data, or `schema_org`
    in snake_case for general data (falling back to `name`), plus its `title` and `entity`
@@ -243,11 +248,11 @@ Words specific to one table go in that table's own `keywords`, not the dataset's
 1. Read the data before writing about it. Query the published dataset, or the local build.
    Do not describe what you assume is there.
 2. Write each table's summary sentence, then its caveats. Anything that does not fit in 3
-   bullets goes in the table's guide.
-3. Move validation numbers, license text and build steps out of the descriptions.
+   bullets goes in the table's guide (`*.fdl.md`).
+3. Move validation numbers, license text, and build steps out of the descriptions.
 4. Write `README.md` in the layout above. Run every SQL example in 「使い方」.
 5. Check that no sentence from the old descriptions was lost: each one is now in a
-   description, a guide, a document or the maintainers' file.
+   description, a guide, a document, or the maintainers' file.
 
 See `references/splitting-a-dataset.md` for a worked before/after on a real dataset.
 
@@ -260,10 +265,10 @@ See `references/splitting-a-dataset.md` for a worked before/after on a real data
 - Could this sentence be said about something smaller than where you put it?
 - Is the same thing written in two places?
 - Could the shape of a table or column prevent the mistake instead of a caveat?
-- Did SQL, validation numbers or build steps end up in a description?
+- Did SQL, validation numbers, or build steps end up in a description?
 - Does every SQL example in the guides and documents run?
 - Is any new column an abbreviation listed in `aliases` in `data_elements.csv`?
-- Does `uvx tabledoc validate` still pass?
+- Does `uvx queria fdl check` (with `QUERIA_FDL` pointing to FDL 2.0) pass?
 
 Full reference: https://docs.queria.io/publish/writing-descriptions (what goes where) and
 https://docs.queria.io/publish/conventions (names, types, grain, keys) — if this skill and
