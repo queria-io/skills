@@ -210,9 +210,9 @@ Column names follow a vocabulary chosen by the kind of data:
 - `title` → the GIF Japanese name either way, the IMI term when GIF has none, the source's own
   heading when neither does
 
-`queria-io/vocabulary` holds the vocabularies that tie names together. Fetch
-`https://raw.githubusercontent.com/queria-io/vocabulary/main/data_elements.csv` and check
-`entities/` in https://github.com/queria-io/vocabulary for allowed `entity` identifiers
+`queria-io/ontology` holds the vocabularies that tie names together. Fetch
+`https://raw.githubusercontent.com/queria-io/ontology/main/data_elements.csv` and check
+`entities/` in https://github.com/queria-io/ontology for allowed `entity` identifiers
 (such as `jp.city`, `jp.prefecture`, `jp.legal_entity`, `country`, or custom account
 identifiers `<account>.<name>`). Each row of `data_elements.csv` is one data element (what
 a column represents): `name` (the name for Japanese public data), `title`, `schema_org`,
