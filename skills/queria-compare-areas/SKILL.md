@@ -83,7 +83,10 @@ ones.
    - Residents: `get_area_stats` gives population and households with the age mix,
      apportioned from 250m meshes by the share inside the circle
    - Daytime population: `population_estimates.daytime.population_by_small_area` or
-     `.daytime.population_by_mesh_1km` (estimates; see their descriptions)
+     `.daytime.population_by_mesh_1km` (estimates; see their descriptions).
+     If the query is refused because the table is premium, use `daytime_population_ratio` in
+     `area_profile.profile.indicators_by_city`. It is one value per municipality, so it cannot
+     separate candidates in the same municipality: say so and leave it out of the ranking
    - Competitors and complements: `overturemaps.places.place` by `taxonomy_primary`
      (`dessert_shop`, `cafe`, `coffee_shop`, `bakery`…). `basic_category` is coarser —
      dessert shops sit under `casual_eatery` there. Chains are also in `alltheplaces.places.place`
