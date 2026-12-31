@@ -1,11 +1,11 @@
 ---
 name: queria-publish-dataset
-description: Publish a dataset of your own to Queria (data.queria.io) with FDL 2.0 — register it, describe it in datapackage.json and *.fdl.yml / *.fdl.md files, import CSV/JSON/Parquet or build with DuckLake/dbt, check with fdl check, and publish with fdl publish. Covers QUERIA_FDL setup, license registry rules, primary keys, assets, and common publish errors. Use when you have data of your own (自分のデータ) and want it in Queria's catalog, or when fdl check, fdl commit, or fdl publish is failing. Not for querying data that is already published (that is the queria skill), and it does not decide what your descriptions should say (queria-describe-dataset does).
+description: Publish a dataset of your own to Queria (data.queria.io) with FDL — register it, describe it in datapackage.json and *.fdl.yml / *.fdl.md files, import CSV/JSON/Parquet or build with DuckLake/dbt, check with fdl check, and publish with fdl publish. Covers QUERIA_FDL setup, license registry rules, primary keys, assets, and common publish errors. Use when you have data of your own (自分のデータ) and want it in Queria's catalog, or when fdl check, fdl commit, or fdl publish is failing. Not for querying data that is already published (that is the queria skill), and it does not decide what your descriptions should say (queria-describe-dataset does).
 ---
 
 # Publishing a dataset on Queria
 
-Queria hosts datasets in the FDL 2.0 format (https://fdl.queria.io): Parquet data files paired
+Queria hosts datasets in the FDL format (https://fdl.queria.io): Parquet data files paired
 with Data Package 2.0 manifests and Apache Iceberg v3 metadata, published as immutable versions.
 Publishing means two things: producing the data, and declaring what it is. **How you produce
 the data is up to you** — CSV/JSON/Parquet files imported directly with `fdl table add`, dbt,
@@ -19,16 +19,16 @@ gets the dataset into the catalog and keeps it there.
 
 ## Before you start
 
-- A shell with the queria CLI (`uvx queria`, PyPI: `queria`) and the FDL 2.0 CLI (`fdl`,
-  PyPI: `fdl-cli`). The MCP connector cannot create or publish datasets; in a chat without a
+- A shell with the queria CLI (`uvx queria`, PyPI: `queria`) and the FDL CLI, 0.51 or later
+  (`fdl`, PyPI: `fdl-cli`). The MCP connector cannot create or publish datasets; in a chat without a
   shell, explain the steps below and leave running them to the user.
-- **Setting `QUERIA_FDL` is required when using `uvx queria fdl`.** Even if FDL 2.0 is on
-  `PATH`, `uvx queria fdl` finds the FDL v1 bundled with `queria` first and fails. Install
-  FDL 2.0 and point `QUERIA_FDL` at it (or download a `cli-v` release `2.0.0-rc.1` or later
+- **Setting `QUERIA_FDL` is required when using `uvx queria fdl`.** Even if FDL 0.51 or
+  later is on `PATH`, `uvx queria fdl` finds the older FDL bundled with `queria` first and
+  fails. Install FDL and point `QUERIA_FDL` at it (or download a `cli-v` release `0.51.0` or later
   from https://github.com/queria-io/fdl/releases and point `QUERIA_FDL` to that binary):
 
 ```bash
-uv tool install --prerelease allow fdl-cli
+uv tool install 'fdl-cli>=0.51'
 export QUERIA_FDL="$(uv tool dir --bin)/fdl"
 uvx queria fdl --version
 ```
@@ -119,7 +119,7 @@ fdl publish -m "Scheduled update"
 
 ## The description
 
-Descriptions are written in the FDL 2.0 format. Adding `$schema` enables JSON Schema
+Descriptions are written in the FDL format. Adding `$schema` enables JSON Schema
 validation and editor completion.
 
 | File | Content |
@@ -226,7 +226,7 @@ Keep going rather than stopping on thin input, except where a wrong guess is exp
 
 | What you see | Cause | Fix |
 | --- | --- | --- |
-| `uvx queria fdl` runs FDL v1 or rejects FDL 2.0 subcommands | `QUERIA_FDL` is not set, so `uvx queria` picked its bundled FDL v1 | Set `export QUERIA_FDL="$(uv tool dir --bin)/fdl"` (or the binary path) and verify `uvx queria fdl --version` prints `2.0` |
+| `uvx queria fdl` runs an older FDL or rejects subcommands | `QUERIA_FDL` is not set, so `uvx queria` picked its bundled older FDL | Set `export QUERIA_FDL="$(uv tool dir --bin)/fdl"` (or the binary path) and verify `uvx queria fdl --version` prints `0.51` or later |
 | `expected YAML front matter` in `*.fdl.md` | Comments or blank lines appear before `---` | Start the file on line 1 with `---` |
 | Invalid JSON in `datapackage.json` | Comments (`//`) or trailing commas in JSON | Remove comments and trailing commas |
 | Schema validation error in `fdl check` | Unknown key, unqualified table name (missing `<schema>.`), or invalid type | Fix the file and property named in the error; always use `<schema>.<table>` |
